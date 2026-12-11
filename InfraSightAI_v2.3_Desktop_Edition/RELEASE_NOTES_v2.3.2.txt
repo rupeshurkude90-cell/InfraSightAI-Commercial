@@ -1,0 +1,7 @@
+InfraSight AI v2.3.2
+- Prevents visible Windows console windows during ARP/ICMP discovery subprocesses.
+- Runs discovery asynchronously as a single background job and adds a job-status endpoint.
+- Caps discovery worker concurrency to reduce CPU and process spikes.
+- Starts the controller PC's endpoint collector automatically when the background engine becomes healthy.
+- Loads ProgramData .env before defaults and provisions a random local agent token if missing.
+- Preserves existing database, Gemini/SMTP settings, and existing monitoring features.

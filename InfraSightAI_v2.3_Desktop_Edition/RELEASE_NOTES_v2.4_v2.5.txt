@@ -1,0 +1,11 @@
+InfraSight AI v2.4 + v2.5 combined release
+
+Included: v2.4 agentless enrichment layer for SSDP/UPnP device descriptors, HTTP service banners and optional Net-SNMP system MIB lookup when Net-SNMP is installed, INFRASIGHT_SNMP_COMMUNITY is explicitly configured, and the device permits SNMPv2c read access. Enrichment is read-only and bounded by short timeouts. Inventory fields include model, firmware, OS/system description, enrichment sources/status and explicit limitations.
+
+Included: v2.5 persistent dashboard Copilot panel. The Copilot answers InfraSight usage questions and infrastructure questions using a sanitised live summary from the local database. It is read-only and does not execute actions. It uses the configured Gemini model/API key.
+
+Important limitations: Agentless devices expose different amounts of information. SNMP is not automatically enabled on devices. SNMP probing is disabled unless INFRASIGHT_SNMP_COMMUNITY is explicitly configured. This release supports optional SNMPv2c community configuration only; SNMPv3 credential handling and a secure credential vault are future work. Use read-only credentials and restrict SNMP access to the monitoring host. Smart TVs and printers may not expose CPU, RAM, installed applications or detailed OS data. Vendor-specific APIs and credentialed connectors remain future integrations.
+
+Upgrade: Back up C:\ProgramData\InfraSightAI and C:\InfraSightAI first. Extract this package to a temporary folder and copy/merge its contents into C:\InfraSightAI, preserving .env and .venv. Do not overwrite .env. Then run installer\Install-InfraSight.ps1 from an elevated PowerShell window. The installer may recreate the scheduled task and desktop shortcut. Existing database and ProgramData configuration are preserved.
+
+Validation: Python compile checks and automated unit tests are included. Windows-specific live discovery, scheduled-task behaviour, Gemini quota/latency, SNMP responses and device-vendor compatibility must be validated on the target LAN. This is not a claim of universal device inventory or production certification.

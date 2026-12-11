@@ -1,0 +1,15 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+infrasight.db
+infrasight_backup_*.db
+*.log
+
+.build-venv/
+.venv/
+dist/
+build/
+*.spec.local
+*.log

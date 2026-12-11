@@ -1,0 +1,19 @@
+InfraSight AI v2.4 + v2.5 installation
+
+1. Close InfraSight AI.
+2. Back up C:\InfraSightAI and C:\ProgramData\InfraSightAI.
+3. Extract the ZIP. Copy the contents of the inner InfraSightAI_v2.4_v2.5_Combined folder into C:\InfraSightAI, allowing updated application files to replace old versions. Do NOT replace .env or .venv.
+4. Open PowerShell as Administrator:
+   cd C:\InfraSightAI
+   Set-ExecutionPolicy -Scope Process Bypass
+   .\installer\Install-InfraSight.ps1 -LegacyProjectPath "C:\InfraSightAI"
+5. Wait for setup completion, then open the dashboard.
+6. Network Discovery: run an authorised scan. The inventory will show model/firmware/OS fields only when the device exposes them.
+7. Copilot: click “Ask InfraSight AI”. Gemini must be configured in the ProgramData server .env used by the background engine.
+
+Preserve configuration: the installer uses C:\ProgramData\InfraSightAI\config\.env. Keep your GEMINI_API_KEY there. Do not paste the key into chat or screenshots.
+
+Security: discovery is read-only and intended only for networks you administer or are authorised to assess. Do not enable insecure SNMP public access on production devices. For SNMPv2c, set INFRASIGHT_SNMP_COMMUNITY in the protected server configuration only if approved by your security policy. SNMPv3 credential vault integration is future work.
+
+Troubleshooting: API health: Invoke-RestMethod http://127.0.0.1:8000/api/health
+Engine log: Get-Content C:\ProgramData\InfraSightAI\logs\engine.log -Tail 80

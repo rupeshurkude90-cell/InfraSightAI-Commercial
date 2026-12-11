@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InfraSight AI | Intelligent Operations v2.5</title>
+<style>
+:root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#e8eef8;background:#0b1220}
+*{box-sizing:border-box}body{margin:0;padding:24px;max-width:1600px;margin:auto;background:radial-gradient(ellipse at 15% 0%,#182944 0%,#0b1220 48%)}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+h1{margin:0;font-size:30px;letter-spacing:-.7px}h1:before{content:"◈ ";color:#69a7ff}nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}nav a{color:#b9c9e2;text-decoration:none;padding:9px 12px;border:1px solid #263a58;border-radius:9px;background:#111d30;font-size:13px}nav a:hover{background:#1d3454;color:white}h2{font-size:19px;margin:0 0 16px}.muted{color:#9eabc0}.sub{margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px;margin:24px 0}
+.card,section{background:linear-gradient(145deg,#17243a,#111b2c);border:1px solid #26344b;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 14px 38px #0003}
+.metric-label{font-size:13px;color:#9eabc0}.metric-value{font-size:32px;font-weight:750;margin-top:8px;letter-spacing:-1px}.metric-label{text-transform:uppercase;letter-spacing:.8px;font-size:11px}.section-kicker{color:#78aefc;text-transform:uppercase;letter-spacing:1.5px;font-size:10px;font-weight:700;margin-bottom:8px}.hero{background:linear-gradient(115deg,#1b3558,#17243a 58%,#202b43);border-color:#395477}.hero p{max-width:760px;line-height:1.6}.two-col{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.pill{display:inline-block;border:1px solid #385273;border-radius:20px;padding:5px 9px;color:#bcd4f5;font-size:11px}
+.good{color:#80e0b0}.warn{color:#ffd27a}.bad{color:#ff8989}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+button{background:#3978e8;color:white;border:0;border-radius:9px;padding:10px 14px;cursor:pointer}
+button.secondary{background:#263750}button:disabled{opacity:.55;cursor:wait}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #293750;font-size:14px}
+th{color:#9eabc0;font-weight:600}tr.device-row{cursor:pointer}tr.device-row:hover{background:#1b2a40}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:600}
+.badge.online{background:#123b2d;color:#80e0b0}.badge.warning{background:#4b3a17;color:#ffd27a}
+.badge.critical,.badge.offline{background:#4a2027;color:#ff9898}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.detail{background:#0e1929;border:1px solid #26344b;border-radius:10px;padding:13px}
+.detail b{display:block;margin-bottom:6px}.empty{padding:24px;text-align:center;color:#9eabc0}
+canvas{width:100%;height:260px;background:#0e1929;border:1px solid #26344b;border-radius:10px}
+footer{padding:14px 0 28px;color:#71829d;font-size:12px}
+header{background:linear-gradient(120deg,#172943,#121b2b 65%,#18243a);padding:24px;border:1px solid #2b3b55;border-radius:18px;box-shadow:0 18px 45px #0003}section,.card{box-shadow:0 10px 30px #0002}button{transition:transform .15s,filter .15s}button:hover{filter:brightness(1.12);transform:translateY(-1px)}input,select{background:#0e1929;color:#e8eef8;border:1px solid #34445d;border-radius:8px;padding:9px;margin-left:6px}#reports{border-color:#3a5276;background:linear-gradient(145deg,#17263b,#141f32)}@media print{body{background:white;color:#111;padding:10px}.card,section{background:white;color:#111;border:1px solid #bbb;box-shadow:none}.muted,th{color:#444}button{display:none}header{background:white;color:#111;box-shadow:none}}
+
+#copilotLauncher{position:fixed;right:24px;bottom:24px;z-index:50;border-radius:28px;padding:14px 18px;box-shadow:0 10px 35px #0008}#copilotPanel{display:none;position:fixed;right:24px;bottom:84px;width:min(420px,calc(100vw - 32px));height:min(620px,calc(100vh - 120px));z-index:51;background:#111d30;border:1px solid #3a5276;border-radius:16px;box-shadow:0 20px 60px #000b;overflow:hidden;flex-direction:column}#copilotPanel.open{display:flex}.copilot-head{padding:15px 17px;border-bottom:1px solid #30415c;display:flex;justify-content:space-between;align-items:center}.copilot-messages{padding:14px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:10px}.copilot-msg{padding:11px 12px;border-radius:11px;white-space:pre-wrap;line-height:1.5;font-size:13px;max-width:95%}.copilot-msg.user{background:#244777;align-self:flex-end}.copilot-msg.ai{background:#1b2b42;align-self:flex-start}.copilot-compose{display:flex;gap:8px;padding:12px;border-top:1px solid #30415c}.copilot-compose input{flex:1;min-width:0;margin:0}.copilot-compose button{white-space:nowrap}
+</style></head><body>
+<header><div><h1>InfraSight AI</h1><p class="muted sub">Central infrastructure monitoring & historical telemetry</p></div>
+<div class="toolbar"><span class="badge online" id="connection">Connecting…</span><button onclick="refreshAll()">Refresh now</button></div></header>
+<nav><a href="#overview">Overview</a><a href="#devices">Devices</a><a href="#discovery">Network discovery</a><a href="#ai">AI operations</a><a href="#alerts">Alerts</a><a href="#analytics">Analytics</a><a href="#reports">Reports</a><a href="#email">Email & schedules</a></nav>
+<section class="hero" id="overview"><div class="section-kicker">Infrastructure operations centre</div><h2 style="font-size:25px;margin:0 0 8px">Unified visibility. Faster decisions. Smarter operations.</h2><p class="muted">Monitor managed endpoints, discover agentless network assets, investigate health signals with Gemini, and turn operational history into shareable reports.</p><span class="pill">LOCAL-FIRST MONITORING</span> <span class="pill">AI-ASSISTED TROUBLESHOOTING</span> <span class="pill">OPERATIONAL REPORTING</span></section>
+<div class="grid" id="overview">
+<div class="card"><div class="metric-label">Registered devices</div><div class="metric-value" id="total">—</div></div>
+<div class="card"><div class="metric-label">Online</div><div class="metric-value good" id="online">—</div></div>
+<div class="card"><div class="metric-label">Offline</div><div class="metric-value bad" id="offline">—</div></div>
+<div class="card"><div class="metric-label">Warnings</div><div class="metric-value warn" id="warnings">—</div></div>
+<div class="card"><div class="metric-label">Critical</div><div class="metric-value bad" id="critical">—</div></div></div>
+<section id="devices"><div class="section-kicker">Fleet management</div><div class="toolbar" style="justify-content:space-between"><div><h2 style="margin-bottom:4px">Managed devices</h2><span class="muted">Select a device to inspect inventory and telemetry.</span></div><span class="muted" id="updated">Not refreshed yet</span></div>
+<div class="table-wrap"><table><thead><tr><th>Device</th><th>IP address</th><th>CPU</th><th>Memory</th><th>Disk</th><th>Agent status</th><th>Health</th><th>Last seen</th></tr></thead><tbody id="deviceRows"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody></table></div></section>
+<section><div class="toolbar" style="justify-content:space-between"><div><h2 style="margin-bottom:4px">Device details</h2><span class="muted" id="selectedHint">Select a device from the table.</span></div><button class="secondary" onclick="clearSelection()">Clear selection</button></div><div id="deviceDetails" class="empty">No device selected.</div></section>
+
+
+<section id="discovery">
+ <div class="section-kicker">Agentless visibility</div><div class="toolbar" style="justify-content:space-between">
+  <div><h2 style="margin-bottom:4px">Agentless Network Discovery</h2><span class="muted">Find network-connected devices without installing an endpoint agent.</span></div>
+  <div class="toolbar"><button onclick="runAdvancedDiscovery()" id="scanNetworkBtn">Scan local network</button><button class="secondary" onclick="loadDiscoveredDevices()">Load saved results</button></div>
+ </div>
+ <p class="muted" id="discoveryStatus">Discovery has not been run yet. Scans only active local IPv4 subnets (up to 1,022 addresses).</p>
+ <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px">
+  <div class="card"><div class="metric-label">Discovered devices</div><div class="metric-value" id="discoveredCount">—</div></div>
+  <div class="card"><div class="metric-label">Agentless devices</div><div class="metric-value" id="agentlessCount">—</div></div>
+  <div class="card"><div class="metric-label">Subnets scanned</div><div class="metric-value" id="subnetCount">—</div></div>
+ </div>
+ <div class="table-wrap"><table><thead><tr><th>IP address</th><th>Hostname</th><th>Category</th><th>Manufacturer</th><th>Model</th><th>Firmware / OS</th><th>Inventory status</th><th>Services / methods</th><th>Last seen</th></tr></thead><tbody id="discoveredRows"><tr><td colspan="9" class="empty">Run a network scan to discover devices.</td></tr></tbody></table></div>
+ <p class="muted">Agentless enrichment retrieves only details exposed by the device (for example UPnP descriptors, HTTP banners or permitted SNMP system information). CPU/RAM, installed applications and full OS inventory are generally unavailable on locked-down TVs, printers and network appliances.</p>
+</section>
+
+<section id="ai">
+ <div class="section-kicker">AI operations centre</div><div class="toolbar" style="justify-content:space-between">
+  <div><h2 style="margin-bottom:4px">Gemini AI Troubleshooting</h2><span class="muted" id="aiStatus">Checking Gemini configuration…</span></div>
+  <span class="badge online">On-demand analysis</span>
+ </div>
+ <div class="muted" style="margin-bottom:12px">Select a device, then choose “Analyse with Gemini” in Device details. Only a redacted hardware/telemetry summary, recent CPU/RAM samples and open alerts are sent to Google. IP and MAC addresses are excluded.</div>
+ <div id="aiResult" class="detail">No AI analysis requested yet.</div>
+</section>
+
+<section id="alerts">
+ <div class="section-kicker">Incident management</div><div class="toolbar" style="justify-content:space-between">
+  <div><h2 style="margin-bottom:4px">Active alerts</h2><span class="muted">Alerts are raised after sustained threshold breaches for CPU and memory.</span></div>
+  <button class="secondary" onclick="loadAlerts()">Refresh alerts</button>
+ </div>
+ <div class="table-wrap"><table><thead><tr><th>Severity</th><th>Device</th><th>Metric</th><th>Current value</th><th>Threshold</th><th>First detected</th><th>Last detected</th><th>Action</th></tr></thead><tbody id="alertRows"><tr><td colspan="8" class="empty">Loading alerts…</td></tr></tbody></table></div>
+ <p class="muted" id="alertNote">No alert data loaded.</p>
+</section>
+
+<section id="analytics"><div class="section-kicker">Performance intelligence</div><div class="toolbar" style="justify-content:space-between"><div><h2 style="margin-bottom:4px">Historical performance</h2><span class="muted" id="historyHint">Select a device to view collected history.</span></div><button class="secondary" onclick="loadHistory()">Refresh history</button></div>
+<div class="detail-grid"><div class="detail"><b>CPU utilisation (%)</b><canvas id="cpuChart" width="900" height="260"></canvas></div><div class="detail"><b>Memory utilisation (%)</b><canvas id="memChart" width="900" height="260"></canvas></div></div>
+<p class="muted" id="historyCount">No history loaded.</p></section>
+<section id="reports"><div class="toolbar" style="justify-content:space-between"><div><h2 style="margin-bottom:4px">Reports &amp; exports</h2><span class="muted">Export historical telemetry and alert records for a date range or one device.</span></div><span class="badge online">CSV · Excel-ready</span></div>
+<div class="toolbar"><label class="muted">From <input id="reportStart" type="date"></label><label class="muted">To <input id="reportEnd" type="date"></label><label class="muted">Device <select id="reportDevice"><option value="">All managed devices</option></select></label><label class="muted">Include <select id="reportInclude"><option value="metrics,alerts">Metrics + alerts</option><option value="metrics">Metrics only</option><option value="alerts">Alerts only</option></select></label><button onclick="downloadReport()">Export CSV</button><button class="secondary" onclick="window.print()">Print / Save PDF</button></div>
+<p class="muted" id="reportHint">Choose a date range. Leave dates blank to export all retained history. CSV can be opened in Excel.</p></section>
+<section id="email"><div class="section-kicker">Delivery & automation</div><h2>Email notifications & scheduled reports</h2><p class="muted">Configure SMTP in the local .env file. Critical and warning alerts are emailed when a new alert is opened. Scheduled CSV reports can be sent daily, weekly or monthly.</p><div class="toolbar"><span class="badge warning" id="smtpStatus">Checking SMTP…</span><button class="secondary" onclick="sendTestEmail()">Send test email</button></div><div class="toolbar"><label class="muted">Frequency <select id="scheduleFrequency"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label><label class="muted">Recipient <input id="scheduleRecipient" type="email" placeholder="ops@example.com"></label><button onclick="addSchedule()">Add schedule</button></div><div class="table-wrap"><table><thead><tr><th>Frequency</th><th>Recipient</th><th>Enabled</th><th>Last sent</th><th>Action</th></tr></thead><tbody id="scheduleRows"><tr><td colspan="5" class="empty">Loading schedules…</td></tr></tbody></table></div><p class="muted" id="emailHint">Email is optional. SMTP credentials stay in your local environment file and are never displayed here.</p></section><footer>InfraSight AI v2.5 • Intelligent Operations • Local-first deployment • Dashboard refresh: 10 seconds</footer>
+<script>
+let agents=[],selectedId=null,historyPoints=[];
+const $=id=>document.getElementById(id);
+function n(v){return Number.isFinite(Number(v))?Number(v):null}
+function pct(v){let x=n(v);return x===null?'—':x.toFixed(1)+'%'}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function ago(iso){if(!iso)return'Never';let s=Math.max(0,Math.floor((Date.now()-new Date(iso).getTime())/1000));return s<60?s+' sec ago':s<3600?Math.floor(s/60)+' min ago':Math.floor(s/3600)+' hr ago'}
+function online(a){return Number.isFinite(new Date(a.last_seen).getTime())&&Date.now()-new Date(a.last_seen).getTime()<=180000}
+function health(a){if(!online(a))return'offline';let m=a.metrics||{},i=a.inventory||{},r=i.memory||{},ds=i.disks||[];let cpu=n(m.cpu_percent),ram=n(m.memory_percent??r.used_percent),disk=Math.max(0,...ds.map(d=>n(d.used_percent)||0));if((cpu!==null&&cpu>=90)||(ram!==null&&ram>=95)||disk>=95)return'critical';if((cpu!==null&&cpu>=80)||(ram!==null&&ram>=85)||disk>=85)return'warning';return'online'}
+function badge(s){let label={online:'Online',offline:'Offline',warning:'Warning',critical:'Critical'}[s]||s;return `<span class="badge ${s}">${label}</span>`}
+function ipOf(i){for(let x of(i?.network?.interfaces||[]))if(x.ipv4&&!x.ipv4.startsWith('169.254.')&&x.ipv4!=='127.0.0.1')return x.ipv4;return'—'}
+function render(){
+ let c={online:0,offline:0,warning:0,critical:0};agents.forEach(a=>{online(a)?c.online++:c.offline++;let h=health(a);if(h==='warning')c.warning++;if(h==='critical')c.critical++});
+ $('total').textContent=agents.length;$('online').textContent=c.online;$('offline').textContent=c.offline;$('warnings').textContent=c.warning;$('critical').textContent=c.critical;
+ $('deviceRows').innerHTML=agents.length?agents.map(a=>{let i=a.inventory||{},m=a.metrics||{},disk=Math.max(0,...(i.disks||[]).map(d=>Number(d.used_percent)||0));return `<tr class="device-row" data-id="${esc(a.agent_id)}"><td><b>${esc(a.hostname)}</b><br><span class="muted">${esc(a.agent_id)}</span></td><td>${esc(ipOf(i))}</td><td>${pct(m.cpu_percent)}</td><td>${pct(m.memory_percent??i.memory?.used_percent)}</td><td>${disk?disk.toFixed(1)+'%':'—'}</td><td>${badge(online(a)?'online':'offline')}</td><td>${badge(health(a))}</td><td>${ago(a.last_seen)}</td></tr>`}).join(''):'<tr><td colspan="8" class="empty">No agents registered yet.</td></tr>';
+ document.querySelectorAll('.device-row').forEach(r=>r.onclick=()=>select(r.dataset.id));
+ if(selectedId){let a=agents.find(x=>x.agent_id===selectedId);if(a)details(a)}
+}
+function details(a){let i=a.inventory||{},m=a.metrics||{},cpu=i.cpu||{},mem=i.memory||{},net=i.network||{};
+ $('selectedHint').textContent=a.hostname+' • Last report '+ago(a.last_seen);
+ let disks=(i.disks||[]).map(d=>`<div class="detail"><b>${esc(d.mountpoint||d.device)}</b>${esc(d.filesystem)}<br>${d.total_gb} GB total • ${d.free_gb} GB free<br>${pct(d.used_percent)} used</div>`).join('');
+ let ints=(net.interfaces||[]).map(x=>`<div class="detail"><b>${esc(x.name)}</b>${esc(x.ipv4)}<br>Mask: ${esc(x.netmask)}</div>`).join('');
+ $('deviceDetails').innerHTML=`<div class="toolbar"><button id="analyzeGeminiBtn" onclick="analyzeWithGemini()">Analyse with Gemini</button><span class="muted">On-demand • 60-second per-device cooldown</span></div><div class="detail-grid"><div class="detail"><b>Operating system</b>${esc(i.os)}<br>${esc(i.architecture)}</div><div class="detail"><b>Processor</b>${esc(cpu.model)}<br>${cpu.physical_cores??'—'} physical / ${cpu.logical_cores??'—'} logical cores</div><div class="detail"><b>Memory</b>${mem.total_gb??'—'} GB total<br>${mem.available_gb??'—'} GB available • ${pct(m.memory_percent??mem.used_percent)} used</div><div class="detail"><b>Live metrics</b>CPU: ${pct(m.cpu_percent)}<br>Network sent: ${m.network_bytes_sent??'—'} bytes<br>Network received: ${m.network_bytes_received??'—'} bytes</div></div><h3>Storage volumes</h3><div class="detail-grid">${disks||'No disk data'}</div><h3>Network interfaces</h3><div class="detail-grid">${ints||'No interface data'}</div>`;
+}
+async function select(id){selectedId=id;let a=agents.find(x=>x.agent_id===id);if(a)details(a);$('aiResult').textContent='Loading previous analysis…';await loadHistory();await loadLatestAnalysis()} 
+async function loadLatestAnalysis(){if(!selectedId)return;try{let r=await fetch('/api/agents/'+encodeURIComponent(selectedId)+'/analysis/latest');let d=await r.json();if(d.analysis){$('aiResult').innerHTML='<div class="muted">Saved analysis • '+esc(d.model)+' • '+esc(new Date(d.generated_at).toLocaleString())+'</div><pre style="white-space:pre-wrap;word-break:break-word;font:14px/1.6 Segoe UI,Arial;margin-top:12px">'+esc(d.analysis)+'</pre>'}else{$('aiResult').textContent='No AI analysis saved for this device yet.'}}catch(e){$('aiResult').textContent='Unable to load previous analysis.'}}
+function clearSelection(){selectedId=null;historyPoints=[];$('selectedHint').textContent='Select a device from the table.';$('deviceDetails').textContent='No device selected.';$('historyHint').textContent='Select a device to view collected history.';$('historyCount').textContent='No history loaded.';draw('cpuChart',[],'cpu_percent');draw('memChart',[],'memory_percent')}
+async function loadHistory(){if(!selectedId)return;try{let r=await fetch('/api/agents/'+encodeURIComponent(selectedId)+'/history?limit=240');if(!r.ok)throw Error('HTTP '+r.status);let d=await r.json();historyPoints=d.points||[];$('historyHint').textContent='Device: '+selectedId;$('historyCount').textContent=historyPoints.length+' samples stored. New samples arrive at the agent reporting interval (default 60 seconds).';draw('cpuChart',historyPoints,'cpu_percent');draw('memChart',historyPoints,'memory_percent')}catch(e){$('historyCount').textContent='History request failed: '+e}}
+function draw(id,points,key){let c=$(id),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#33445e';ctx.lineWidth=1;for(let j=0;j<=4;j++){let y=12+(h-35)*j/4;ctx.beginPath();ctx.moveTo(38,y);ctx.lineTo(w-10,y);ctx.stroke();ctx.fillStyle='#9eabc0';ctx.font='12px Segoe UI';ctx.fillText(String(100-j*25),5,y+4)}
+ let vals=points.map(p=>n(p[key]));if(!vals.length){ctx.fillStyle='#9eabc0';ctx.fillText('Waiting for samples…',w/2-65,h/2);return}
+ ctx.strokeStyle='#67a5ff';ctx.lineWidth=2.5;ctx.beginPath();let started=false;vals.forEach((v,i)=>{if(v===null)return;let x=38+(w-50)*(vals.length===1?1:i)/(Math.max(1,vals.length-1)),y=12+(h-35)*(1-Math.max(0,Math.min(100,v))/100);if(!started){ctx.moveTo(x,y);started=true}else ctx.lineTo(x,y)});if(started)ctx.stroke();
+ ctx.fillStyle='#cbd8ec';ctx.fillText(vals.length+' samples',w-100,h-8)}
+async function checkAiStatus(){
+ try{
+  let r=await fetch('/api/ai/status');let d=await r.json();
+  $('aiStatus').textContent=d.configured?('Gemini configured • Model: '+d.model):'Gemini API key not configured on the server.';
+ }catch(e){$('aiStatus').textContent='Unable to check Gemini configuration.'}
+}
+async function analyzeWithGemini(){
+ if(!selectedId){$('aiResult').textContent='Select a device first.';return}
+ const btn=$('analyzeGeminiBtn');if(btn){btn.disabled=true;btn.textContent='Analysing…'}
+ $('aiResult').textContent='Sending a redacted telemetry snapshot to Gemini. This may take a short time…';
+ try{
+  let r=await fetch('/api/agents/'+encodeURIComponent(selectedId)+'/analyze',{method:'POST'});
+  let d=await r.json();if(!r.ok)throw Error(d.detail||('HTTP '+r.status));
+  $('aiResult').innerHTML='<div class="muted">Model: '+esc(d.model)+' • Generated: '+esc(new Date(d.generated_at).toLocaleString())+'</div><pre style="white-space:pre-wrap;word-break:break-word;font:14px/1.6 Segoe UI,Arial;margin-top:12px">'+esc(d.analysis)+'</pre>';
+ }catch(e){$('aiResult').textContent='AI analysis failed: '+e.message}
+ finally{if(btn){btn.disabled=false;btn.textContent='Analyse with Gemini'}}
+}
+
+
+function renderDiscovered(d){
+ let rows=d.devices||[];
+ $('discoveredCount').textContent=rows.length;
+ $('agentlessCount').textContent=rows.filter(x=>!x.agent_managed).length;
+ $('subnetCount').textContent=(d.subnets||[]).length||'—';
+ $('discoveredRows').innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.ip)}</td><td>${esc(x.hostname||x.friendly_name||'—')}</td><td>${esc(x.category||'Unknown')} <span class="muted">(${esc(x.confidence||'low')})</span></td><td>${esc(x.manufacturer||'Unknown')}</td><td>${esc(x.model||'—')}</td><td>${esc(x.firmware||x.os_details||'—')}</td><td>${esc(x.enrichment_status||'basic discovery only')}</td><td>${esc([...(x.discovery_methods||[]),...(x.services||[]),...(x.enrichment_sources||[])].join(', ')||'—')}</td><td>${ago(x.last_seen)}</td></tr>`).join(''):'<tr><td colspan="9" class="empty">No devices were positively identified. Network isolation/firewalls may limit visibility.</td></tr>';
+}
+async function loadDiscoveredDevices(){try{let r=await fetch('/api/discovery/devices');if(!r.ok)throw Error('HTTP '+r.status);let d=await r.json();renderDiscovered(d);$('discoveryStatus').textContent='Showing saved discoveries. Last-seen timestamps indicate when each device was observed.'}catch(e){$('discoveryStatus').textContent='Unable to load saved discovery results: '+e.message}}
+async function runAdvancedDiscovery(){
+ const b=$('scanNetworkBtn');b.disabled=true;b.textContent='Scanning…';
+ $('discoveryStatus').textContent='Discovery is running safely in the background. You can continue using the dashboard; no command windows will open.';
+ try{
+  let r=await fetch('/api/discovery/advanced-scan',{method:'POST'});let job=await r.json();
+  if(!r.ok)throw Error(job.detail||'HTTP '+r.status);
+  if(!job.job_id)throw Error(job.message||'Unable to start discovery');
+  let d=job;
+  for(let attempt=0;attempt<180;attempt++){
+   if(d.status==='completed')break;
+   if(d.status==='error'||d.status==='blocked')throw Error(d.message||'Discovery failed');
+   await new Promise(resolve=>setTimeout(resolve,1000));
+   let poll=await fetch('/api/discovery/jobs/'+encodeURIComponent(job.job_id));
+   d=await poll.json();if(!poll.ok)throw Error(d.detail||'Unable to read discovery status');
+   $('discoveryStatus').textContent=d.status==='completed'?'Finalising discovery results…':'Discovery running in background… '+(attempt+1)+'s';
+  }
+  if(d.status!=='completed')throw Error('Discovery is taking longer than expected. Check again using Load saved results.');
+  renderDiscovered(d);$('discoveryStatus').textContent=`Scan completed: ${d.device_count} device(s) observed across ${(d.subnets||[]).join(', ')}. Methods: ${(d.methods||[]).join(', ')}. ${(d.limitations||[]).join(' ')}`;
+ }catch(e){$('discoveryStatus').textContent='Network scan failed: '+e.message}
+ finally{b.disabled=false;b.textContent='Scan local network'}
+}
+
+async function loadAlerts(){
+ try{
+  let r=await fetch('/api/alerts?status=open&limit=100');if(!r.ok)throw Error('HTTP '+r.status);
+  let d=await r.json(),rows=d.alerts||[];
+  $('alertRows').innerHTML=rows.length?rows.map(a=>`<tr>
+   <td>${badge(a.severity==='critical'?'critical':'warning')}</td>
+   <td>${esc(a.hostname)}</td><td>${esc(a.metric.toUpperCase())}</td>
+   <td>${Number(a.current_value).toFixed(1)}%</td><td>${Number(a.threshold).toFixed(0)}%</td>
+   <td>${ago(a.opened_at)}</td><td>${ago(a.last_seen)}</td>
+   <td><button class="secondary" onclick="ackAlert(${a.id})">Acknowledge</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">No active alerts. Devices are currently within configured thresholds.</td></tr>';
+  $('alertNote').textContent=rows.length+' active alert(s). Acknowledging an alert does not fix or close it.';
+ }catch(e){$('alertRows').innerHTML='<tr><td colspan="8" class="empty">Unable to load alerts: '+esc(e)+'</td></tr>'}
+}
+async function ackAlert(id){
+ try{let r=await fetch('/api/alerts/'+id+'/acknowledge',{method:'POST'});if(!r.ok)throw Error('HTTP '+r.status);await loadAlerts()}catch(e){$('alertNote').textContent='Acknowledge failed: '+e}
+}
+
+async function refreshAll(){try{let r=await fetch('/api/agents');if(!r.ok)throw Error();let d=await r.json();agents=d.agents||[];$('connection').textContent='Central server connected';const topConn=document.getElementById('connectionTop');if(topConn)topConn.textContent='Server connected';if(window.renderExecutiveOverview)window.renderExecutiveOverview(agents);render();$('updated').textContent='Updated '+new Date().toLocaleTimeString()}catch(e){$('connection').textContent='Server unavailable';const topConn=document.getElementById('connectionTop');if(topConn)topConn.textContent='Server unavailable'}}
+refreshAll();loadAlerts();checkAiStatus();loadDiscoveredDevices();setInterval(refreshAll,10000);setInterval(loadAlerts,15000);
+</script><script>
+async function populateReportDevices(){try{const r=await fetch('/api/agents');const d=await r.json();const sel=document.getElementById('reportDevice');if(!sel)return;for(const a of (d.agents||[])){const o=document.createElement('option');o.value=a.agent_id;o.textContent=a.hostname;sel.appendChild(o)}}catch(e){}}
+function downloadReport(){const p=new URLSearchParams();const s=document.getElementById('reportStart').value;const e=document.getElementById('reportEnd').value;const a=document.getElementById('reportDevice').value;const i=document.getElementById('reportInclude').value;if(s)p.set('start',s);if(e)p.set('end',e);if(a)p.set('agent_id',a);p.set('include',i);if(s&&e&&s>e){alert('From date must be on or before To date.');return;}window.location='/api/reports/export.csv?'+p.toString();}
+populateReportDevices();
+</script>
+<script>
+async function loadEmailOps(){try{let s=await fetch('/api/notifications/status').then(r=>r.json());$('smtpStatus').textContent=s.smtp_configured?'SMTP configured':'SMTP not configured';$('smtpStatus').className='badge '+(s.smtp_configured?'online':'warning');let d=await fetch('/api/reports/schedules').then(r=>r.json());$('scheduleRows').innerHTML=(d.schedules||[]).length?d.schedules.map(x=>`<tr><td>${esc(x.frequency)}</td><td>${esc(x.recipient)}</td><td>${x.enabled?'Yes':'No'}</td><td>${x.last_sent?esc(new Date(x.last_sent).toLocaleString()):'Not sent yet'}</td><td><button class="secondary" onclick="deleteSchedule(${x.id})">Delete</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">No scheduled reports configured.</td></tr>'}catch(e){$('emailHint').textContent='Unable to load email configuration: '+e.message}}
+async function sendTestEmail(){try{let r=await fetch('/api/notifications/test',{method:'POST'}),d=await r.json();if(!r.ok)throw Error(d.detail||'Email test failed');$('emailHint').textContent='Test email sent successfully.'}catch(e){$('emailHint').textContent='Test email failed: '+e.message}}
+async function addSchedule(){let recipient=$('scheduleRecipient').value.trim(),frequency=$('scheduleFrequency').value;if(!recipient){alert('Enter a recipient email address.');return}try{let r=await fetch('/api/reports/schedules',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({recipient,frequency})}),d=await r.json();if(!r.ok)throw Error(d.detail||'Unable to create schedule');$('scheduleRecipient').value='';$('emailHint').textContent='Schedule created. Configure SMTP to enable delivery.';await loadEmailOps()}catch(e){$('emailHint').textContent=e.message}}
+async function deleteSchedule(id){if(!confirm('Delete this report schedule?'))return;try{let r=await fetch('/api/reports/schedules/'+id,{method:'DELETE'});if(!r.ok)throw Error('Unable to delete schedule');await loadEmailOps()}catch(e){$('emailHint').textContent=e.message}}
+loadEmailOps();
+</script>
+
+<style id="infrasight-v22-theme">
+:root{--bg:#0b1020;--panel:#1b2638;--panel2:#121c2d;--line:#2a3a52;--muted:#91a0b7;--text:#e8eef8;--blue:#3978ee;--green:#16b88b;--yellow:#f3bd22;--red:#ef5259;--purple:#a855f7}
+html,body{max-width:none!important;margin:0!important;padding:0!important;background:#0b1020!important;color:var(--text)!important;font-family:Inter,"Segoe UI",Arial,sans-serif}
+body{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh;gap:0;background:radial-gradient(ellipse at 75% -15%,#1b2c49 0,transparent 42%),#0b1020!important}
+#sideNav{position:sticky;top:0;height:100vh;background:#080e1d;border-right:1px solid #202c40;padding:25px 15px;display:flex;flex-direction:column;z-index:20}
+.brand{font-size:21px;font-weight:800;letter-spacing:-.6px;padding:0 10px 6px}.brand-mark{color:#68a4ff}.brand-sub{font-size:10px;color:#7f8da4;letter-spacing:1.6px;padding:0 11px 28px;text-transform:uppercase}
+#sideNav .nav-label{font-size:10px;color:#61728d;text-transform:uppercase;letter-spacing:1.5px;padding:18px 12px 8px}
+#sideNav a{display:flex;align-items:center;gap:12px;text-decoration:none;color:#9eacc2;padding:12px;border-radius:10px;font-size:13px;margin:2px 0;border:1px solid transparent;transition:.18s}
+#sideNav a:hover{background:#15243a;color:#fff}#sideNav a.active{background:#1749c9;color:white;box-shadow:0 8px 22px #1749c955}
+#sideNav .nav-ico{width:20px;text-align:center;font-size:16px}
+#workspace{min-width:0;padding:0 28px 32px;max-width:1800px;width:100%;margin:auto}
+#topbar{height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #202c40;margin:0 0 22px;position:sticky;top:0;background:#0b1020ed;backdrop-filter:blur(14px);z-index:10}
+#topbar .crumb{font-size:12px;color:#8191aa}#topbar .page-title{font-size:20px;font-weight:700;margin-top:3px}
+#topbar .top-actions{display:flex;align-items:center;gap:10px}#topbar .searchbox{width:min(34vw,390px);background:#121e30;border:1px solid #293a53;border-radius:9px;padding:11px 14px;color:#dce6f5}
+header{display:none!important}body>nav{display:none!important}
+.page-view{display:none;animation:fadein .22s ease}.page-view.active{display:block}@keyframes fadein{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}
+.page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin:6px 0 20px;flex-wrap:wrap}.page-heading h1{font-size:25px;margin:0;letter-spacing:-.6px}.page-heading p{margin:5px 0 0;color:var(--muted);font-size:13px}
+#workspace section,#workspace .card{background:linear-gradient(145deg,#1c293c,#151f30)!important;border:1px solid #2b3b52!important;border-radius:16px!important;padding:21px!important;margin:0 0 17px!important;box-shadow:0 12px 32px #0002!important}
+#workspace .hero{background:linear-gradient(110deg,#1d3557,#1a293f 65%,#202b40)!important;min-height:160px;padding:26px!important}
+#workspace .grid{gap:13px;margin:17px 0 20px}
+#workspace .metric-value{font-size:31px}#workspace h2{font-size:17px;letter-spacing:-.2px}
+#workspace th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#8d9bb1}#workspace td{font-size:13px;color:#d5deec}#workspace tr:hover{background:#ffffff08}
+#workspace input,#workspace select{background:#0e1929;border:1px solid #33445d;color:#e8eef8;border-radius:8px;padding:10px}
+#workspace button{border-radius:8px;font-weight:600}#workspace .detail{background:#101a2a;border-color:#2b3a50}
+#workspace canvas{background:#0e1929;border-color:#2b3a50}
+#overviewStats .card{position:relative;overflow:hidden;min-height:112px}#overviewStats .card:after{content:"";position:absolute;width:75px;height:75px;border-radius:50%;right:-28px;top:-28px;background:#ffffff08}
+.overview-panels{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-bottom:17px}.viz-panel{background:linear-gradient(145deg,#1b283b,#141f30);border:1px solid #2b3b52;border-radius:16px;padding:20px;min-width:0}.viz-title{font-size:15px;font-weight:700;margin-bottom:5px}.viz-sub{font-size:11px;color:#8d9bb1;margin-bottom:17px}
+.heat-layout{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:16px}.donut{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) 0 72%,var(--yellow) 72% 86%,var(--red) 86% 94%,#46536a 94% 100%);position:relative}.donut:before{content:"";position:absolute;inset:13px;background:#1a2638;border-radius:50%}.donut strong{position:relative;font-size:25px}.donut small{display:block;font-size:10px;color:#9eacc1;font-weight:500;text-align:center}
+.heat-grid{display:grid;grid-template-columns:repeat(10,minmax(10px,1fr));gap:5px}.heat-cell{height:22px;border-radius:4px;background:#27354a;border:1px solid #ffffff0b}.heat-cell.good{background:#16b88b}.heat-cell.warn{background:#e6b51d}.heat-cell.bad{background:#e64d59}.heat-cell.unknown{background:#46536a}
+.legend{display:flex;gap:13px;flex-wrap:wrap;margin-top:13px;font-size:10px;color:#9eacc1}.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.snapshot-table{width:100%;border-collapse:collapse}.snapshot-table td{padding:9px 4px;border-bottom:1px solid #2a394f;font-size:12px}.snapshot-table td:last-child{text-align:right}.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.util-row{display:grid;grid-template-columns:145px 1fr 42px;gap:10px;align-items:center;margin:14px 0;font-size:12px;color:#cbd6e6}.bar{height:7px;background:#35445a;border-radius:10px;overflow:hidden}.bar>i{height:100%;display:block;border-radius:10px;background:#63a4f7}
+.logical-map{height:170px;border-radius:11px;background:radial-gradient(circle at center,#203451,#111b2c 70%);display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;padding:15px;position:relative;overflow:hidden}.logical-node{z-index:1;min-width:90px;text-align:center;border:1px solid #3a5b83;background:#152842;border-radius:10px;padding:10px 8px;font-size:11px}.logical-node b{display:block;font-size:17px;color:#8dc1ff;margin-bottom:4px}.logical-node.central{background:#173e69;border-color:#5a94d4}.logical-caption{font-size:10px;color:#8394ad;margin-top:9px}
+#workspace footer{color:#657792;font-size:11px;padding:16px 0}
+@media(max-width:950px){body{grid-template-columns:72px minmax(0,1fr)}#sideNav{padding:20px 8px}.brand{font-size:0}.brand:after{content:"IS";font-size:20px}.brand-sub,.nav-label,.nav-text{display:none!important}#sideNav a{justify-content:center;padding:13px 5px}.nav-ico{font-size:18px!important}#workspace{padding:0 16px 25px}.overview-panels{grid-template-columns:1fr}}
+@media(max-width:620px){body{display:block}#sideNav{position:fixed;top:auto;bottom:0;width:100%;height:62px;flex-direction:row;justify-content:space-around;padding:5px;border-right:0;border-top:1px solid #29384d}#sideNav .brand,#sideNav .brand-sub,#sideNav .nav-label{display:none}#sideNav a{margin:0;flex:1;flex-direction:column;gap:1px;font-size:9px;padding:5px 1px}#sideNav .nav-text{display:block!important}#workspace{padding:0 12px 82px}#topbar{height:65px}.heat-layout{grid-template-columns:1fr}.donut{margin:auto}.heat-grid{grid-template-columns:repeat(8,minmax(10px,1fr))}}
+@media print{body{display:block;background:white!important;color:#111!important}#sideNav,#topbar{display:none!important}.page-view{display:block!important;page-break-after:always}#workspace section,#workspace .card,.viz-panel{background:white!important;color:#111!important;box-shadow:none!important;border:1px solid #bbb!important}}
+
+#copilotLauncher{position:fixed;right:24px;bottom:24px;z-index:50;border-radius:28px;padding:14px 18px;box-shadow:0 10px 35px #0008}#copilotPanel{display:none;position:fixed;right:24px;bottom:84px;width:min(420px,calc(100vw - 32px));height:min(620px,calc(100vh - 120px));z-index:51;background:#111d30;border:1px solid #3a5276;border-radius:16px;box-shadow:0 20px 60px #000b;overflow:hidden;flex-direction:column}#copilotPanel.open{display:flex}.copilot-head{padding:15px 17px;border-bottom:1px solid #30415c;display:flex;justify-content:space-between;align-items:center}.copilot-messages{padding:14px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:10px}.copilot-msg{padding:11px 12px;border-radius:11px;white-space:pre-wrap;line-height:1.5;font-size:13px;max-width:95%}.copilot-msg.user{background:#244777;align-self:flex-end}.copilot-msg.ai{background:#1b2b42;align-self:flex-start}.copilot-compose{display:flex;gap:8px;padding:12px;border-top:1px solid #30415c}.copilot-compose input{flex:1;min-width:0;margin:0}.copilot-compose button{white-space:nowrap}
+</style>
+<script id="infrasight-v22-layout">
+(function(){
+ const $id=id=>document.getElementById(id);
+ function buildLayout(){
+  const oldNav=document.querySelector('body>nav');
+  const header=document.querySelector('body>header');
+  const footer=document.querySelector('body>footer');
+  const mainSections=[...document.querySelectorAll('body>section')];
+  const stats=$id('overview')?.nextElementSibling;
+  const workspace=document.createElement('div');workspace.id='workspace';
+  const side=document.createElement('aside');side.id='sideNav';
+  side.innerHTML='<div class="brand"><span class="brand-mark">◈</span> InfraSight AI</div><div class="brand-sub">Infrastructure platform</div><div class="nav-label">Workspace</div>'+
+  [['overview','▦','Overview'],['devices','▤','Devices'],['discovery','⌘','Network discovery'],['analytics','⌁','Analytics'],['alerts','⚑','Alert centre'],['ai','✧','AI operations'],['reports','▧','Reports'],['email','✉','Email & schedules']].map(x=>`<a href="#${x[0]}" data-page="${x[0]}"><span class="nav-ico">${x[1]}</span><span class="nav-text">${x[2]}</span></a>`).join('')+'<div style="margin-top:auto;padding:15px 10px;color:#6f8099;font-size:10px">LOCAL-FIRST • v2.5</div>';
+  const top=document.createElement('div');top.id='topbar';top.innerHTML='<div><div class="crumb">INFRASTRUCTURE / OPERATIONS</div><div class="page-title" id="currentPageTitle">Overview</div></div><div class="top-actions"><input class="searchbox" id="globalSearch" placeholder="Search devices, alerts…" aria-label="Search devices and alerts"><span id="connection" style="display:none"></span><span class="badge online" id="connectionTop">Connecting…</span><button onclick="refreshAll()">↻ Refresh</button></div>';
+  document.body.insertBefore(side,document.body.firstChild);document.body.insertBefore(workspace,side.nextSibling);
+  if(header)header.remove();if(oldNav)oldNav.remove();
+  workspace.appendChild(top);
+  const groups={overview:[],devices:[],discovery:[],analytics:[],alerts:[],ai:[],reports:[],email:[]};
+  const hero=$id('overview');const statGrid=hero?.nextElementSibling;
+  groups.overview.push(hero,statGrid);
+  groups.devices.push($id('devices'),$id('devices')?.nextElementSibling);
+  groups.discovery.push($id('discovery'));groups.ai.push($id('ai'));groups.alerts.push($id('alerts'));groups.analytics.push($id('analytics'));groups.reports.push($id('reports'));groups.email.push($id('email'));
+  const titles={overview:['Infrastructure overview','Live health, operational posture and fleet status.'],devices:['Device inventory','Inspect managed endpoints and their latest telemetry.'],discovery:['Network discovery','Identify agentless assets and services on authorised local networks.'],analytics:['Performance analytics','Review historical CPU and memory telemetry for a selected endpoint.'],alerts:['Alert centre','Review active infrastructure conditions and acknowledge operational alerts.'],ai:['AI operations centre','Use Gemini to investigate a selected device using privacy-filtered telemetry.'],reports:['Reports & exports','Generate daily, monthly, yearly or custom-range operational exports.'],email:['Email & schedules','Configure notifications and scheduled report delivery.']};
+  Object.entries(groups).forEach(([key,nodes])=>{const page=document.createElement('div');page.className='page-view';page.id='page-'+key;const h=document.createElement('div');h.className='page-heading';h.innerHTML=`<div><h1>${titles[key][0]}</h1><p>${titles[key][1]}</p></div>`;page.appendChild(h);nodes.filter(Boolean).forEach(n=>page.appendChild(n));workspace.appendChild(page)});
+  if(footer)workspace.appendChild(footer);
+  // Add evidence-based overview visualisations. These use live managed-agent data only.
+  const overview=$id('page-overview');const heroBox=$id('overview');
+  const panels=document.createElement('div');panels.className='overview-panels';panels.innerHTML=`<div class="viz-panel"><div class="viz-title">Fleet logical view</div><div class="viz-sub">Managed endpoint inventory • relationships are not inferred</div><div class="logical-map" id="logicalMap"><div class="logical-node central"><b>◈</b>InfraSight<br>Monitor</div><div class="logical-node"><b id="mapOnline">—</b>Online agents</div><div class="logical-node"><b id="mapWarn">—</b>Attention</div><div class="logical-node"><b id="mapTotal">—</b>Registered</div></div><div class="logical-caption">Logical fleet summary, not a physical network topology.</div></div><div class="viz-panel"><div class="viz-title">Infrastructure heatmap</div><div class="viz-sub">One tile per managed endpoint • colour based on latest CPU/RAM status</div><div class="heat-layout"><div class="donut" id="healthDonut"><div><strong id="donutTotal">—</strong><small>devices</small></div></div><div class="heat-grid" id="fleetHeat"><div class="heat-cell unknown"></div></div></div><div class="legend"><span><i style="background:#16b88b"></i>Healthy</span><span><i style="background:#e6b51d"></i>Attention</span><span><i style="background:#e64d59"></i>Critical</span><span><i style="background:#46536a"></i>Unknown/offline</span></div></div>`;
+  if(statGrid)statGrid.id='overviewStats';if(statGrid)statGrid.after(panels);
+  const snapshot=document.createElement('div');snapshot.className='overview-panels';snapshot.innerHTML=`<div class="viz-panel"><div class="viz-title">Infrastructure snapshot</div><div class="viz-sub">Managed endpoint status derived from latest reported metrics</div><table class="snapshot-table"><tbody id="snapshotRows"><tr><td>Waiting for device data…</td></tr></tbody></table></div><div class="viz-panel"><div class="viz-title">Top resource utilisation</div><div class="viz-sub">Highest latest CPU and memory readings among managed endpoints</div><div id="topUtilRows"></div></div>`;
+  panels.after(snapshot);
+  // Add per-page actions/search without changing backend APIs.
+  const search=$id('globalSearch');search?.addEventListener('input',()=>{const q=search.value.toLowerCase();document.querySelectorAll('#deviceRows tr').forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?'':'none');document.querySelectorAll('#alertRows tr').forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?'':'none')});
+  function activate(key){if(!groups[key])key='overview';document.querySelectorAll('.page-view').forEach(p=>p.classList.toggle('active',p.id==='page-'+key));side.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.dataset.page===key));$id('currentPageTitle').textContent=titles[key][0];history.replaceState(null,'','#'+key);}
+  side.addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(a){e.preventDefault();activate(a.dataset.page)}});window.addEventListener('hashchange',()=>activate(location.hash.slice(1)));activate(location.hash.slice(1)||'overview');
+  window.renderExecutiveOverview=function(agents){const list=agents||[];let online=0,warn=0,critical=0,unknown=0;const heat=[];const cpuVals=[],memVals=[];for(const a of list){const m=a.metrics||{},cpu=Number(m.cpu_percent),mem=Number(m.memory_percent);const seen=a.last_seen?new Date(a.last_seen).getTime():0;const isOnline=seen&&Date.now()-seen<90000;let state='good';if(!isOnline){unknown++;state='unknown'}else if((Number.isFinite(cpu)&&cpu>=90)||(Number.isFinite(mem)&&mem>=95)){critical++;state='bad'}else if((Number.isFinite(cpu)&&cpu>=80)||(Number.isFinite(mem)&&mem>=85)){warn++;state='warn'}else online++;heat.push(state);if(Number.isFinite(cpu))cpuVals.push({name:a.hostname||a.agent_id,value:cpu});if(Number.isFinite(mem))memVals.push({name:a.hostname||a.agent_id,value:mem})}
+  $id('mapOnline').textContent=online;$id('mapWarn').textContent=warn+critical;$id('mapTotal').textContent=list.length;$id('donutTotal').textContent=list.length;
+  $id('fleetHeat').innerHTML=heat.length?heat.map(s=>`<div class="heat-cell ${s}" title="${s}"></div>`).join(''):'<div class="muted">No managed endpoints yet.</div>';
+  const pct=list.length?Math.round((online/list.length)*100):0;const warnPct=list.length?Math.round((warn/list.length)*100):0;const critPct=list.length?Math.round((critical/list.length)*100):0;$id('healthDonut').style.background=`conic-gradient(#16b88b 0 ${pct}%,#e6b51d ${pct}% ${pct+warnPct}%,#e64d59 ${pct+warnPct}% ${pct+warnPct+critPct}%,#46536a ${pct+warnPct+critPct}% 100%)`;
+  const rows=[['Healthy / online',online,'#16b88b'],['Warning',warn,'#e6b51d'],['Critical',critical,'#e64d59'],['Offline / unknown',unknown,'#46536a']];$id('snapshotRows').innerHTML=rows.map(([n,v,c])=>`<tr><td><span class="status-dot" style="background:${c}"></span>${n}</td><td>${v}</td></tr>`).join('');
+  const top=[...cpuVals.map(x=>({...x,label:'CPU'})),...memVals.map(x=>({...x,label:'Memory'}))].sort((a,b)=>b.value-a.value).slice(0,6);$id('topUtilRows').innerHTML=top.length?top.map(x=>`<div class="util-row"><span title="${x.name}">${x.name.slice(0,19)} · ${x.label}</span><div class="bar"><i style="width:${Math.max(0,Math.min(100,x.value))}%;background:${x.value>=90?'#e64d59':x.value>=80?'#e6b51d':'#63a4f7'}"></i></div><b>${x.value.toFixed(0)}%</b></div>`).join(''):'<div class="empty">No resource samples available.</div>';
+  };
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',buildLayout);else buildLayout();
+})();
+</script>
+
+
+<div id="copilotPanel" aria-label="InfraSight AI Copilot"><div class="copilot-head"><div><b>✧ InfraSight AI Copilot</b><div class="muted" style="font-size:11px">Product guide • Infrastructure Q&A • Read-only</div></div><button class="secondary" onclick="toggleCopilot(false)">Close</button></div><div class="copilot-messages" id="copilotMessages"><div class="copilot-msg ai">Hello! Ask me how to use InfraSight AI, understand your discovered devices, review infrastructure health or investigate alerts. I use available dashboard data and cannot execute changes.</div></div><div class="copilot-compose"><input id="copilotInput" maxlength="3000" placeholder="Ask about InfraSight or your infrastructure…" onkeydown="if(event.key==='Enter')sendCopilot()"><button id="copilotSend" onclick="sendCopilot()">Send</button></div></div><button id="copilotLauncher" onclick="toggleCopilot(true)">✧ Ask InfraSight AI</button>
+<script>
+function toggleCopilot(open){$('copilotPanel').classList.toggle('open',!!open);if(open)$('copilotInput').focus()}
+function addCopilotMessage(text,who){const d=document.createElement('div');d.className='copilot-msg '+who;d.textContent=text;$('copilotMessages').appendChild(d);$('copilotMessages').scrollTop=$('copilotMessages').scrollHeight;return d}
+async function sendCopilot(){const input=$('copilotInput'),q=input.value.trim();if(!q)return;input.value='';addCopilotMessage(q,'user');const btn=$('copilotSend');btn.disabled=true;btn.textContent='Thinking…';const pending=addCopilotMessage('Checking the product guidance and available infrastructure context…','ai');try{let r=await fetch('/api/copilot/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q})});let d=await r.json();if(!r.ok)throw Error(d.detail||('HTTP '+r.status));pending.textContent=d.answer+'\n\nModel: '+d.model+' • Read-only';}catch(e){pending.textContent='Copilot could not answer: '+e.message;}finally{btn.disabled=false;btn.textContent='Send';$('copilotInput').focus()}}
+</script>
+</body></html>

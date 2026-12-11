@@ -1,0 +1,59 @@
+InfraSight AI v2.3.1 – INSTALLATION AND RECOVERY GUIDE
+====================================================
+
+IMPORTANT: Do NOT delete the old project or ProgramData folder until the new setup passes validation. The database and Gemini/SMTP configuration are valuable.
+
+A. BEFORE INSTALLATION
+----------------------
+1. If Uvicorn is running in a PowerShell window, press Ctrl+C in that window.
+2. Open PowerShell as Administrator.
+3. Make a backup:
+
+   New-Item -ItemType Directory -Force C:\InfraSightAI_Backup | Out-Null
+   if (Test-Path C:\ProgramData\InfraSightAI) { Copy-Item C:\ProgramData\InfraSightAI C:\InfraSightAI_Backup\ProgramData -Recurse -Force }
+   if (Test-Path C:\InfraSightAI\infrasight.db) { Copy-Item C:\InfraSightAI\infrasight.db C:\InfraSightAI_Backup\infrasight-project.db }
+   if (Test-Path C:\InfraSightAI\.env) { Copy-Item C:\InfraSightAI\.env C:\InfraSightAI_Backup\project.env }
+
+B. INSTALL THE UPDATE
+---------------------
+1. Extract the ZIP.
+2. Copy the contents of the InfraSightAI_v2.3_Desktop_Edition folder into C:\InfraSightAI, replacing the previous v2.3 application files.
+3. Do NOT replace or delete C:\ProgramData\InfraSightAI. Do NOT delete the database or config .env.
+4. In Administrator PowerShell run:
+
+   Set-ExecutionPolicy -Scope Process Bypass
+   cd C:\InfraSightAI
+   .\installer\Install-InfraSight.ps1 -LegacyProjectPath 'C:\InfraSightAI'
+
+The installer explicitly selects Python 3.12, or 3.11 if 3.12 is not available. If the existing .venv was created with an unsupported Python, it is renamed to a .venv.pre-v231-* backup and a new supported environment is created.
+
+C. FIRST LAUNCH
+---------------
+1. Double-click the desktop shortcut named InfraSight AI.
+2. Wait for the status to change to Monitoring engine is running.
+3. The launcher opens the dashboard when you click Open Operations Dashboard.
+4. Check http://127.0.0.1:8000/api/health. Expected JSON contains status=ok and version=2.3.0 (the underlying application version remains 2.3.0 in this stability package).
+
+D. IF THE ENGINE DOES NOT START
+-------------------------------
+Open PowerShell and run these one-line commands:
+
+   Get-Content C:\ProgramData\InfraSightAI\logs\engine-console.log -Tail 60
+   Get-Content C:\ProgramData\InfraSightAI\logs\engine.log -Tail 60
+   Get-Content $env:LOCALAPPDATA\InfraSightAI\logs\launcher.log -Tail 40
+
+Do not upload .env or API keys. Share only error output from the log files.
+
+E. ROLLBACK
+-----------
+1. Stop the scheduled task:
+   Stop-ScheduledTask -TaskName InfraSightAI-BackgroundEngine -ErrorAction SilentlyContinue
+2. Restore your backed-up project source files if needed.
+3. Preserve/restore C:\ProgramData\InfraSightAI from C:\InfraSightAI_Backup\ProgramData if a rollback is required.
+4. Do not restore a database backup over a newer database unless you intentionally want to roll back its data.
+
+F. AFTER VALIDATION
+-------------------
+Only after dashboard, device data, alerts, Gemini, discovery and reports are confirmed working should you remove the old project backup. Keep at least one recent database backup.
+
+This is a source-based Windows setup. It is not yet a signed standalone installer or a Windows SCM service. Windows integration must be validated on the target PC.

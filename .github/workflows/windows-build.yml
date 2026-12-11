@@ -1,0 +1,25 @@
+name: Windows packaging build
+on:
+  workflow_dispatch:
+  push:
+    tags: ["commercial-v*"]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build server and agent
+        shell: pwsh
+        run: |
+          .\commercial\build-server.ps1
+          .\commercial\build-agent.ps1
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: InfraSightAI-Windows-builds
+          path: |
+            commercial/build-server/dist/**
+            commercial/build-agent/dist/**

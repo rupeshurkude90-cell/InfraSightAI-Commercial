@@ -1,0 +1,63 @@
+InfraSight AI v2.3.2 – Discovery Stability + Automatic Local Agent
+=================================================================
+
+WHAT THIS UPDATE FIXES
+----------------------
+1. Network discovery no longer opens visible ping/ARP command windows on Windows.
+2. Discovery runs as one background job; the dashboard polls its progress instead of waiting on a long HTTP request.
+3. Discovery concurrency is reduced (16 ICMP workers and 12 TCP workers) to reduce process/CPU spikes.
+4. The controller's own endpoint agent starts automatically after the local API is healthy. It runs quietly inside the background engine process; no second PowerShell window is required.
+5. If no INFRASIGHT_AGENT_TOKEN is configured, the engine creates a random local token and saves it in C:\ProgramData\InfraSightAI\config\.env. The token is never printed to the screen or logs.
+6. The engine loads ProgramData configuration before setting defaults. This fixes the earlier ordering issue where an empty token could prevent dotenv from loading the configured value.
+
+IMPORTANT DATA PRESERVATION
+---------------------------
+Do NOT delete these locations:
+- C:\ProgramData\InfraSightAI\  (database, config, logs, backups)
+- C:\InfraSightAI\.venv\        (Python environment)
+- C:\InfraSightAI\.env           (if present)
+
+The update script backs up existing application source files to:
+C:\InfraSightAI_Backup\v2.3.2-preupdate-<timestamp>\
+
+RECOMMENDED UPDATE (ONE-TIME)
+-----------------------------
+1. Download and extract the complete ZIP to a temporary folder, for example Downloads\InfraSightAI_v2.3.2.
+2. Close the InfraSight desktop control centre and dashboard browser tab.
+3. Open PowerShell using Run as administrator.
+4. Run these commands one at a time:
+
+   Set-ExecutionPolicy -Scope Process Bypass
+   cd "$env:USERPROFILE\Downloads\InfraSightAI_v2.3.2"
+   .\Apply-v2.3.2-Update.ps1 -InstallPath "C:\InfraSightAI"
+
+   IMPORTANT: If you extracted to a different folder, change the `cd` path to the folder containing Apply-v2.3.2-Update.ps1.
+
+5. Wait for: "InfraSight AI v2.3.2 update completed."
+6. Double-click the existing desktop shortcut "InfraSight AI".
+7. Wait for the control centre to report "Monitoring engine is running".
+8. Open Operations Dashboard. The local computer should report to itself within about 10–20 seconds.
+
+VALIDATION
+----------
+- Open http://127.0.0.1:8000/api/health. Expected JSON status: ok, version: 2.3.2.
+- In Devices, the controller laptop should show a recent Last seen timestamp and Online after its first successful local-agent report.
+- In Network Discovery, run Scan local network. No command windows should appear. The scan runs in the background and the dashboard remains usable.
+- Discovery can still take time depending on subnet size and firewall/router behaviour. It is intentionally bounded and single-flight.
+
+LOGS
+----
+Engine:   C:\ProgramData\InfraSightAI\logs\engine.log
+Console:  C:\ProgramData\InfraSightAI\logs\engine-console.log
+Launcher: %LOCALAPPDATA%\InfraSightAI\logs\launcher.log
+
+LIMITATIONS
+-----------
+- This starts the endpoint agent on the controller PC. Other Windows PCs still need their own endpoint agent enrollment/installation.
+- Mobile phones, smart TVs, printers and other agentless devices are shown in Network Discovery, not Managed Devices. They do not provide CPU/RAM/disk telemetry unless a supported management protocol such as SNMP is configured.
+- Some routers use Wi-Fi client isolation or suppress multicast discovery. Discovery cannot guarantee visibility of every connected device.
+- The update has been compiled and its Python unit tests have been run in the build environment. It still needs live validation on your Windows PC.
+
+ROLLBACK
+--------
+If needed, stop the scheduled task and restore the backed-up app/agent/service/desktop/installer folders from the v2.3.2-preupdate backup. Do not replace ProgramData or the database unless restoring a separately verified database backup.

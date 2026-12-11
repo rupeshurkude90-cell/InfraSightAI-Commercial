@@ -1,0 +1,27 @@
+INFRA SIGHT AI v2.3 DESKTOP EDITION – QUICK GUIDE
+
+PACKAGE TYPE
+This is the complete source + Windows build kit. It is not a precompiled Windows installer. Build/test the Windows executables on Windows using installer\Build-Windows.ps1 and Inno Setup 6 using installer\InfraSightAI.iss.
+
+SOURCE INSTALL / MIGRATION (ONE-TIME)
+1. Stop the old v2.2 Uvicorn server and any old local agent.
+2. Install Python 3.12 x64 if it is not already installed. Extract this package to C:\InfraSightAI_v2.3 (or another folder). Keep the old C:\InfraSightAI folder until validation completes.
+3. Open PowerShell in the extracted folder. Run: \n   Set-ExecutionPolicy -Scope Process Bypass
+   .\installer\Install-InfraSight.ps1 -LegacyProjectPath "C:\InfraSightAI"
+4. The script creates a virtual environment, installs dependencies, copies the old database and .env to ProgramData only if not already present, registers the background engine to start at user logon, and creates a desktop shortcut.
+5. Double-click the InfraSight AI desktop shortcut. It checks the engine and opens http://127.0.0.1:8000. No further terminal startup is needed.
+
+DATA AND CONFIG
+Persistent data: %PROGRAMDATA%\InfraSightAI\
+Database: %PROGRAMDATA%\InfraSightAI\infrasight.db
+Configuration: %PROGRAMDATA%\InfraSightAI\config\.env
+Engine log: %PROGRAMDATA%\InfraSightAI\logs\engine.log
+Launcher log: %LOCALAPPDATA%\InfraSightAI\logs\launcher.log
+
+Keep the existing Gemini API key private. The migration copies .env locally; do not upload it. Confirm GEMINI_API_KEY in the ProgramData config file without sharing it. The agent token is required only for remote agents.
+
+VALIDATION
+Open http://127.0.0.1:8000/api/health and expect status=ok and version=2.3.0. Then check the dashboard, device inventory, alerts, Gemini analysis, discovery, CSV export, SMTP test and report schedules.
+
+LIMITATIONS
+This first desktop source kit uses Windows Task Scheduler at user logon, not yet a Windows Service Control Manager service. It binds to localhost only. The precompiled installer cannot be built or live-tested in this non-Windows environment. Keep v2.2 and its backup until v2.3 is validated.
