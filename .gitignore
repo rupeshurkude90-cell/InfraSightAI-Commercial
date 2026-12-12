@@ -27,3 +27,32 @@ backups/
 Thumbs.db
 
 commercial/installer/output/
+
+# Local configuration and secrets
+.env
+**/.env
+**/secrets/*
+!**/secrets/*.example
+*.key
+*.pem
+*.pfx
+*.p12
+
+# Python environments and generated files
+.venv/
+**/.venv/
+__pycache__/
+*.pyc
+
+# Runtime data
+*.db
+*.sqlite
+*.sqlite3
+logs/
+backups/
+**/agent-identity.bin
+**/identity.json
+
+# Gateway local certificates and environments
+InfraSightAI-Agent-Gateway/.venv/
+InfraSightAI-Agent-Gateway/certs/

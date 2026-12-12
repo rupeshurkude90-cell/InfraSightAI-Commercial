@@ -11,6 +11,7 @@ from ai_engine.troubleshooting import build_prompt
 from ai_engine.gemini_client import generate_text, get_model_name
 from app.network_discovery import run_discovery
 from app.notifications import smtp_configured, send_email, send_alert_notification, start_report_worker
+from app.agent_security import authenticate_agent
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 # Configuration may be loaded from the portable project folder; persistent data is kept separately.
@@ -30,7 +31,9 @@ async def lifespan(application):
     stop_report_worker()
 
 app = FastAPI(title="InfraSight AI", description="Hybrid infrastructure operations platform", version="2.5.0", lifespan=lifespan)
+from app.agent_security import router as agent_security_router
 
+app.include_router(agent_security_router)
 # Discovery runs outside the request thread. Only one scan may run at a time to protect
 # desktop responsiveness and avoid spawning large bursts of network probes.
 _discovery_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="infrasight-discovery")
@@ -75,6 +78,23 @@ def db():
     con.execute("""CREATE TABLE IF NOT EXISTS agents (
         agent_id TEXT PRIMARY KEY, hostname TEXT NOT NULL, received_at TEXT NOT NULL,
         payload TEXT NOT NULL)""")
+    con.execute("""CREATE TABLE IF NOT EXISTS agent_credentials (
+        agent_id TEXT PRIMARY KEY,
+        credential_hash TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','revoked')),
+        created_at TEXT NOT NULL,
+        last_used_at TEXT,
+        FOREIGN KEY(agent_id) REFERENCES agents(agent_id)
+    )""")
+    con.execute("""CREATE TABLE IF NOT EXISTS agent_enrollment_tokens (
+        token_hash TEXT PRIMARY KEY,
+        expires_at INTEGER NOT NULL,
+        created_at TEXT NOT NULL,
+        used_at TEXT,
+        used_by_agent_id TEXT,
+        FOREIGN KEY(used_by_agent_id) REFERENCES agents(agent_id)
+    )""")
+    con.execute("CREATE INDEX IF NOT EXISTS idx_agent_credentials_status ON agent_credentials(status)")
     con.execute("""CREATE TABLE IF NOT EXISTS metric_history (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         agent_id TEXT NOT NULL,
@@ -254,8 +274,10 @@ def discovered_devices():
 
 @app.post("/api/agents/ingest")
 def ingest(payload: dict, x_agent_token: str = Header(default="")):
-    verify_agent(x_agent_token)
     agent_id = str(payload.get("agent_id", "")).strip()
+
+    if not agent_id or not x_agent_token:
+        raise HTTPException(status_code=401, detail="Agent identity or credential missing.")
     inv = payload.get("inventory") or {}
     metrics = payload.get("metrics") or {}
     hostname = str(inv.get("hostname", "")).strip()
@@ -265,6 +287,7 @@ def ingest(payload: dict, x_agent_token: str = Header(default="")):
     recorded = str(metrics.get("timestamp") or received)
     con = db()
     try:
+        authenticate_agent(con, agent_id, x_agent_token)
         con.execute(
             "INSERT INTO agents(agent_id,hostname,received_at,payload) VALUES(?,?,?,?) "
             "ON CONFLICT(agent_id) DO UPDATE SET hostname=excluded.hostname, received_at=excluded.received_at, payload=excluded.payload",
